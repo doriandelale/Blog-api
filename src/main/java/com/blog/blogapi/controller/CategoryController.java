@@ -1,64 +1,39 @@
 package com.blog.blogapi.controller;
 
 import com.blog.blogapi.model.Category;
-import com.blog.blogapi.repository.CategoryRepository;
-import org.springframework.http.ResponseEntity;
+import com.blog.blogapi.service.CategoryService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/categories")
+@CrossOrigin
 public class CategoryController {
 
-    private final CategoryRepository categoryRepository;
+    private final CategoryService categoryService;
 
-    public CategoryController(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
     }
 
-    // GET ALL
     @GetMapping
-    public List<Category> getAll() {
-        return categoryRepository.findAll();
+    public List<Category> getAllCategories() {
+        return categoryService.getAllCategories();
     }
 
-    // GET BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Category> getById(@PathVariable Long id) {
-        Optional<Category> category = categoryRepository.findById(id);
-        return category.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public Category getCategoryById(@PathVariable Long id) {
+        return categoryService.getCategoryById(id).orElse(null);
     }
 
-    // CREATE
     @PostMapping
-    public ResponseEntity<Category> create(@RequestBody Category category) {
-        Category saved = categoryRepository.save(category);
-        return ResponseEntity.ok(saved);
+    public Category createCategory(@RequestBody Category category) {
+        return categoryService.createCategory(category);
     }
 
-    // UPDATE
-    @PutMapping("/{id}")
-    public ResponseEntity<Category> update(@PathVariable Long id, @RequestBody Category newData) {
-        return categoryRepository.findById(id)
-                .map(existing -> {
-                    existing.setName(newData.getName());
-                    existing.setSlug(newData.getSlug());
-                    Category updated = categoryRepository.save(existing);
-                    return ResponseEntity.ok(updated);
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!categoryRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        categoryRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+    public void deleteCategory(@PathVariable Long id) {
+        categoryService.deleteCategory(id);
     }
 }

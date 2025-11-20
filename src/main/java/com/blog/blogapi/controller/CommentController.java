@@ -1,79 +1,39 @@
 package com.blog.blogapi.controller;
 
 import com.blog.blogapi.model.Comment;
-import com.blog.blogapi.repository.CommentRepository;
-import org.springframework.http.ResponseEntity;
+import com.blog.blogapi.service.CommentService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/comments")
-@CrossOrigin(origins = "*")
+@CrossOrigin
 public class CommentController {
 
-    private final CommentRepository commentRepository;
+    private final CommentService commentService;
 
-    public CommentController(CommentRepository commentRepository) {
-        this.commentRepository = commentRepository;
+    public CommentController(CommentService commentService) {
+        this.commentService = commentService;
     }
 
-    /**
-     * GET /api/comments
-     * Tous les commentaires
-     */
     @GetMapping
-    public List<Comment> getAll() {
-        return commentRepository.findAll();
+    public List<Comment> getAllComments() {
+        return commentService.getAllComments();
     }
 
-    /**
-     * GET /api/comments/{id}
-     * Un commentaire par id
-     */
     @GetMapping("/{id}")
-    public ResponseEntity<Comment> getById(@PathVariable Long id) {
-        Optional<Comment> comment = commentRepository.findById(id);
-        return comment.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public Comment getComment(@PathVariable Long id) {
+        return commentService.getComment(id).orElse(null);
     }
 
-    /**
-     * GET /api/comments/article/{articleId}
-     * Tous les commentaires d'un article
-     */
-    @GetMapping("/article/{articleId}")
-    public List<Comment> getByArticle(@PathVariable Long articleId) {
-        return commentRepository.findByArticleId(articleId);
-    }
-
-    /**
-     * POST /api/comments
-     * Créer un commentaire
-     * Body JSON attendu :
-     * {
-     *   "content": "Mon commentaire",
-     *   "article": { "id": 1 },
-     *   "author": { "id": 2 }
-     * }
-     */
     @PostMapping
-    public ResponseEntity<Comment> create(@RequestBody Comment comment) {
-        Comment saved = commentRepository.save(comment);
-        return ResponseEntity.ok(saved);
+    public Comment createComment(@RequestBody Comment comment) {
+        return commentService.createComment(comment);
     }
 
-    /**
-     * DELETE /api/comments/{id}
-     * Supprimer un commentaire
-     */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!commentRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        commentRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+    public void deleteComment(@PathVariable Long id) {
+        commentService.deleteComment(id);
     }
 }
